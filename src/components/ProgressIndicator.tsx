@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { Loader2, CheckCircle2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
@@ -13,7 +13,14 @@ interface ProgressIndicatorProps {
   onError: (error: string) => void;
 }
 
-export default function ProgressIndicator({ jobId, onComplete, onStatus, onProgress, onError }: ProgressIndicatorProps) {
+export default function ProgressIndicator({
+  jobId,
+  onComplete,
+  onStatus,
+  onProgress,
+  onError,
+}: ProgressIndicatorProps) {
+  const [currentProgress, setCurrentProgress] = useState(0);
 
   useEffect(() => {
     if (!jobId) return;
@@ -27,6 +34,7 @@ export default function ProgressIndicator({ jobId, onComplete, onStatus, onProgr
 
         onStatus(status);
         onProgress(progress);
+        setCurrentProgress(progress || 0);
 
         if (status === 'completed' && downloadUrl) {
           clearInterval(interval);
@@ -43,7 +51,7 @@ export default function ProgressIndicator({ jobId, onComplete, onStatus, onProgr
 
     // Initial check
     checkStatus();
-    
+
     // Poll every 2 seconds
     interval = setInterval(checkStatus, 2000);
 
@@ -51,26 +59,31 @@ export default function ProgressIndicator({ jobId, onComplete, onStatus, onProgr
   }, [jobId, onComplete, onStatus, onProgress, onError]);
 
   return (
-    <div className="bg-card border border-border/50 rounded-2xl p-6 shadow-xl text-center">
+    <div className="p-2.5 m-2.5 bg-white/5 rounded-[25px] text-center">
       <div className="flex justify-center mb-4 text-primary">
         <Loader2 className="w-12 h-12 animate-spin" />
       </div>
-      
-      <h3 className="text-xl font-bold mb-2">Preparing your download...</h3>
-      <p className="text-muted-foreground mb-6">This may take a moment depending on the file size and quality.</p>
-      
+
+      <h3 className="text-xl font-bold mb-2">Downloading your file...</h3>
+      <p className="text-muted-foreground mb-6">
+        This may take a moment depending on the file size and quality.
+      </p>
+
       <div className="w-full bg-secondary rounded-full h-3 mb-2 overflow-hidden relative">
-        <motion.div 
+        <motion.div
           className="bg-primary h-full rounded-full relative overflow-hidden"
           initial={{ width: 0 }}
-          animate={{ width: '100%' }}
-          transition={{ duration: 10, ease: "linear" }}
+          animate={{ width: `${Math.min(Math.max(currentProgress, 5), 100)}%` }}
+          transition={{ duration: 0.5 }}
         >
           {/* Shimmer effect inside progress bar */}
           <div className="absolute top-0 left-0 w-full h-full bg-white/20 animate-pulse" />
         </motion.div>
       </div>
-      <p className="text-sm font-medium text-muted-foreground text-right">Processing...</p>
+      <div className="flex justify-between items-center text-sm font-medium text-muted-foreground mt-2">
+        <span>Processing...</span>
+        <span>{Math.round(currentProgress)}%</span>
+      </div>
     </div>
   );
 }
