@@ -1,36 +1,23 @@
 import { Link } from 'react-router-dom';
-import { Download } from 'lucide-react';
+import { Download, Menu } from 'lucide-react';
 
 export default function Navbar() {
   return (
-    <nav className="border-b border-border/40 backdrop-blur-[80px] bg-background/80 sticky top-0 z-50">
-      <div className="container mx-auto px-4 h-12 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 text-xl font-bold">
-          <div className="bg-primary p-1.5 rounded-lg">
-            <Download className="w-5 h-5 text-primary-foreground" />
-          </div>
-          <span>MediaFetch</span>
+    <nav className="sticky top-0 z-50 bg-background/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-[70px] max-w-6xl items-center justify-between px-5 lg:px-0">
+        <Link to="/" className="group flex items-center gap-2.5" aria-label="MediaFetch home">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500 text-white transition-all duration-500 ease-out group-hover:scale-105">
+            <Download className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className="text-lg font-semibold tracking-tight">MediaFetch</span>
         </Link>
-        <div className="flex items-center gap-6 text-sm font-medium text-muted-foreground hidden sm:flex">
-          <Link to="/" className="hover:text-foreground transition-colors">
-            Home
-          </Link>
-          <a
-            href="#platforms"
-            className="hover:text-foreground transition-colors"
-          >
-            Supported Platforms
-          </a>
-          <a
-            href="#how-it-works"
-            className="hover:text-foreground transition-colors"
-          >
-            How It Works
-          </a>
-          <a href="#faq" className="hover:text-foreground transition-colors">
-            FAQ
-          </a>
+        <div className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
+          <a href="#how-it-works" className="transition-all duration-500 ease-out hover:text-white">How it works</a>
+          <a href="#platforms" className="transition-all duration-500 ease-out hover:text-white">Platforms</a>
+          <a href="#about" className="transition-all duration-500 ease-out hover:text-white">About</a>
         </div>
+        <a href="#downloader" className="hidden rounded-full bg-white px-4 py-2 text-sm font-semibold text-black transition-all duration-500 ease-out hover:bg-red-500 hover:text-white sm:inline-flex">Start downloading</a>
+        <a href="#downloader" className="flex h-10 w-10 items-center justify-center rounded-full text-white transition-all duration-500 ease-out hover:bg-white/10 sm:hidden" aria-label="Start downloading"><Menu className="h-5 w-5" aria-hidden="true" /></a>
       </div>
     </nav>
   );

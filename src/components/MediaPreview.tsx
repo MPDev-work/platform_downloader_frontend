@@ -7,7 +7,6 @@ import {
   Music,
   Video,
   ChevronDown,
-  CheckCircle2,
 } from 'lucide-react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -29,7 +28,6 @@ export default function MediaPreview({
   const [type, setType] = useState<'video' | 'audio'>('video');
   const [loading, setLoading] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
-  const [showSuccess, setShowSuccess] = useState(false);
 
   const videoQualities = [
     { value: '2160p', label: '2160p (4K)' },
@@ -51,7 +49,6 @@ export default function MediaPreview({
   const handleDownload = async () => {
     setLoading(true);
     setJobId(null);
-    setShowSuccess(false);
 
     try {
       const format = type === 'video' ? 'mp4' : 'mp3';
@@ -64,11 +61,13 @@ export default function MediaPreview({
       });
 
       setJobId(res.data.jobId);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setLoading(false);
 
       onError(
-        err.response?.data?.error || err.message || 'Failed to start download',
+        axios.isAxiosError(err)
+          ? err.response?.data?.error || err.message || 'Failed to start download'
+          : 'Failed to start download',
       );
     }
   };
@@ -90,11 +89,6 @@ export default function MediaPreview({
     a.click();
     document.body.removeChild(a);
 
-    setShowSuccess(true);
-
-    setTimeout(() => {
-      setShowSuccess(false);
-    }, 5000);
   };
 
   const handleJobError = (error: string) => {
@@ -124,9 +118,8 @@ export default function MediaPreview({
   return (
     <>
       <div className="space-y-6 w-full">
-        <div className="relative bg-card border border-border/50 rounded-[35px] overflow-hidden">
+        <div className="relative overflow-hidden rounded-[35px] bg-[#111114]">
           <div className="flex flex-col md:flex-row">
-            {/* Thumbnail */}
             <div className="w-full md:w-2/5 relative aspect-video md:aspect-auto bg-black">
               {media.thumbnail ? (
                 <img
@@ -140,42 +133,40 @@ export default function MediaPreview({
                 </div>
               )}
 
-              <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-md text-xs font-medium text-white flex items-center gap-1.5">
+              <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 rounded-full bg-black/80 px-2 py-1 text-xs text-white">
                 <Clock className="w-3.5 h-3.5" />
                 {formatDuration(media.duration)}
               </div>
 
-              <div className="absolute top-3 left-3 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-md text-xs font-medium text-white capitalize">
+              <div className="absolute left-2.5 top-2.5 rounded-full bg-black/80 px-2 py-1 text-xs text-white capitalize">
                 {media.platform}
               </div>
             </div>
 
-            {/* Info & Controls */}
-            <div className="w-full md:w-3/5 lg:pl-5 lg:py-2.5 lg:pr-2.5 p-2.5 flex flex-col justify-between">
+            <div className="flex w-full flex-col justify-between p-5 md:w-3/5">
               <div>
-                <h2 className="text-xl font-bold line-clamp-2 mb-2">
+                <h2 className="mb-2 line-clamp-2 text-xl font-semibold">
                   {media.title || 'Unknown Title'}
                 </h2>
 
                 <div className="flex items-center gap-2 text-muted-foreground mb-6">
                   <User className="w-4 h-4" />
 
-                  <span className="text-sm font-medium">
+                  <span className="text-sm font-normal">
                     {media.author || 'Unknown Author'}
                   </span>
                 </div>
 
-                {/* Type Selector */}
-                <div className="flex gap-2 mb-6 bg-secondary/50 p-1 rounded-full w-fit">
+                <div className="mb-6 flex w-fit gap-2 rounded-full bg-white/5 p-1">
                   <button
                     type="button"
                     onClick={() => {
                       setType('video');
                       setQuality('best');
                     }}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                    className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-500 ease-out ${
                       type === 'video'
-                        ? 'bg-card shadow-sm text-foreground'
+                        ? 'bg-white text-black'
                         : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
@@ -190,9 +181,9 @@ export default function MediaPreview({
                         setType('audio');
                         setQuality('best');
                       }}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                      className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-500 ease-out ${
                         type === 'audio'
-                          ? 'bg-card shadow-sm text-foreground'
+                          ? 'bg-white text-black'
                           : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
@@ -202,9 +193,8 @@ export default function MediaPreview({
                   )}
                 </div>
 
-                {/* Quality Selector */}
                 <div className="space-y-2 mb-6">
-                  <label className="text-sm font-medium text-muted-foreground">
+                  <label className="text-sm font-normal text-muted-foreground">
                     Select Quality
                   </label>
 
@@ -212,18 +202,18 @@ export default function MediaPreview({
                     <select
                       value={quality}
                       onChange={(e) => setQuality(e.target.value)}
-                      className="w-full appearance-none bg-secondary text-foreground border border-border/50 rounded-full px-4 py-3 outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer"
+                      className="w-full cursor-pointer appearance-none rounded-full border border-gray-300 bg-black px-4 py-3 text-foreground outline-none transition-all duration-500 ease-out focus:border-white"
                     >
-                      <option value="best">Best Available (Recommended)</option>
+                      <option className="bg-black text-white" value="best">Best Available (Recommended)</option>
 
                       {type === 'video'
                         ? videoQualities.map((q) => (
-                            <option key={q.value} value={q.value}>
+                            <option className="bg-black text-white" key={q.value} value={q.value}>
                               {q.label}
                             </option>
                           ))
                         : audioQualities.map((q) => (
-                            <option key={q} value={q}>
+                            <option className="bg-black text-white" key={q} value={q}>
                               {q}
                             </option>
                           ))}
@@ -238,7 +228,7 @@ export default function MediaPreview({
                 type="button"
                 onClick={handleDownload}
                 disabled={loading || !!jobId}
-                className="w-full bg-emerald-600 hover:bg-emerald-700/90 text-primary-foreground font-medium px-6 py-4 rounded-full flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-red-500 px-6 py-4 text-sm font-semibold text-white transition-all duration-500 ease-out hover:bg-red-400 disabled:opacity-50"
               >
                 <Download className="w-5 h-5" />
 
@@ -251,7 +241,6 @@ export default function MediaPreview({
             </div>
           </div>
 
-          {/* Download Progress */}
           <AnimatePresence>
             {jobId && (
               <motion.div
@@ -272,20 +261,6 @@ export default function MediaPreview({
           </AnimatePresence>
         </div>
       </div>
-      {/* <AnimatePresence>
-        {showSuccess && (
-          <motion.div
-            initial={{ opacity: 0, y: -50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -50 }}
-            className="fixed top-10 left-1/2 -translate-x-full z-[999] bg-emerald-600/90 text-white p-2.5 rounded-full flex items-center gap-2 backdrop-blur-sm"
-          >
-            <CheckCircle2 className="w-5 h-5" />
-
-            <span className="font-medium">Download successful!</span>
-          </motion.div>
-        )}
-      </AnimatePresence> */}
     </>
   );
 }

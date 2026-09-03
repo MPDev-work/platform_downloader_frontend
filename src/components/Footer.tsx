@@ -1,18 +1,11 @@
+import { Download } from 'lucide-react';
+
 export default function Footer() {
   return (
-    <footer className="border-t border-border/40 py-8 text-center text-sm text-muted-foreground mt-16">
-      <div className="container mx-auto px-4">
-        <p className="mb-2">
-          &copy; {new Date().getFullYear()} MediaFetch. All rights reserved.
-        </p>
-        <p className="max-w-2xl mx-auto text-xs opacity-70">
-          <strong>Acceptable Use Notice:</strong> MediaFetch is provided for
-          educational and personal archival purposes only. Do not download
-          copyrighted content without permission. By using this service, you
-          agree to respect the terms of service of the respective platforms and
-          all applicable intellectual property laws. We do not store downloaded
-          files permanently.
-        </p>
+    <footer id="about" className="mt-12 border-t border-white/10">
+      <div className="mx-auto grid max-w-6xl gap-6 px-5 py-8 text-sm text-muted-foreground md:grid-cols-[1fr_auto] lg:px-0">
+        <div><div className="mb-2 flex items-center gap-2 text-white"><Download className="h-4 w-4 text-red-500" aria-hidden="true" /><span className="font-semibold">MediaFetch</span></div><p className="max-w-xl text-xs leading-5">For personal and permitted archival use. Only download content you own or have permission to save. Files are processed temporarily and are not kept permanently.</p></div>
+        <p className="self-end text-xs">© {new Date().getFullYear()} MediaFetch</p>
       </div>
     </footer>
   );
