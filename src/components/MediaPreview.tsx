@@ -1,13 +1,6 @@
 import { useState } from 'react';
 import type { MediaInfo } from '../types';
-import {
-  Download,
-  Clock,
-  User,
-  Music,
-  Video,
-  ChevronDown,
-} from 'lucide-react';
+import { Download, Clock, User, Music, Video, ChevronDown } from 'lucide-react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import ProgressIndicator from './ProgressIndicator';
@@ -66,7 +59,9 @@ export default function MediaPreview({
 
       onError(
         axios.isAxiosError(err)
-          ? err.response?.data?.error || err.message || 'Failed to start download'
+          ? err.response?.data?.error ||
+              err.message ||
+              'Failed to start download'
           : 'Failed to start download',
       );
     }
@@ -88,7 +83,6 @@ export default function MediaPreview({
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-
   };
 
   const handleJobError = (error: string) => {
@@ -204,16 +198,26 @@ export default function MediaPreview({
                       onChange={(e) => setQuality(e.target.value)}
                       className="w-full cursor-pointer appearance-none rounded-full border border-gray-300 bg-black px-4 py-3 text-foreground outline-none transition-all duration-500 ease-out focus:border-white"
                     >
-                      <option className="bg-black text-white" value="best">Best Available (Recommended)</option>
+                      <option className="bg-black text-white" value="best">
+                        Best Available (Recommended)
+                      </option>
 
                       {type === 'video'
                         ? videoQualities.map((q) => (
-                            <option className="bg-black text-white" key={q.value} value={q.value}>
+                            <option
+                              className="bg-black text-white"
+                              key={q.value}
+                              value={q.value}
+                            >
                               {q.label}
                             </option>
                           ))
                         : audioQualities.map((q) => (
-                            <option className="bg-black text-white" key={q} value={q}>
+                            <option
+                              className="bg-black text-white"
+                              key={q}
+                              value={q}
+                            >
                               {q}
                             </option>
                           ))}
