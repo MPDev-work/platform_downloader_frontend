@@ -129,14 +129,14 @@ export default function MediaPreview({
   return (
     <>
       <div className="space-y-6 w-full">
-        <div className="relative overflow-hidden rounded-[35px] bg-[#111114]">
+        <div className="relative overflow-hidden rounded-[35px] bg-[#111114] border border-white/10 shadow-2xl">
           <div className="flex flex-col md:flex-row">
-            <div className="w-full md:w-2/5 relative aspect-video md:aspect-auto bg-black">
+            <div className="w-full md:w-5/12 relative aspect-video md:aspect-auto min-h-[220px] bg-black overflow-hidden flex items-center justify-center">
               {media.thumbnail ? (
                 <img
                   src={media.thumbnail}
                   alt={media.title}
-                  className="w-full h-full aspect-square object-cover"
+                  className="w-full h-full object-cover"
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-muted-foreground">
@@ -144,12 +144,12 @@ export default function MediaPreview({
                 </div>
               )}
 
-              <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 rounded-full bg-black/80 px-2 py-1 text-xs text-white">
-                <Clock className="w-3.5 h-3.5" />
+              <div className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/80 backdrop-blur-md px-2.5 py-1 text-xs font-medium text-white shadow">
+                <Clock className="w-3.5 h-3.5 text-red-400" />
                 {formatDuration(media.duration)}
               </div>
 
-              <div className="absolute left-2.5 top-2.5 rounded-full bg-black/80 px-2 py-1 text-xs text-white capitalize">
+              <div className="absolute left-3 top-3 rounded-full bg-black/80 backdrop-blur-md px-3 py-1 text-xs font-semibold text-white capitalize shadow border border-white/10">
                 {media.platform}
               </div>
             </div>

@@ -171,7 +171,6 @@ export default function Home() {
               className="mx-auto mt-5 flex max-w-3xl items-center gap-2.5 rounded-[25px] bg-red-500/10 px-4 py-3 text-sm text-red-200"
             >
               <AlertCircle className="h-5 w-5 shrink-0" />
-              {error}
               {typeof error === 'string'
                 ? error
                 : (error as any)?.message || 'An unexpected error occurred.'}
@@ -184,7 +183,6 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             className="mx-auto mt-8 max-w-4xl"
           >
-            <MediaPreview media={mediaInfo} url={url} onError={setError} />
             <MediaPreview
               media={mediaInfo}
               url={url}
