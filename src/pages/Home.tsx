@@ -50,7 +50,9 @@ export default function Home() {
           return String((errorVal as any).message);
         }
       }
-      return err.message || 'We could not read that link. Check it and try again.';
+      return (
+        err.message || 'We could not read that link. Check it and try again.'
+      );
     }
     if (err instanceof Error) return err.message;
     if (typeof err === 'object' && 'message' in err) {
