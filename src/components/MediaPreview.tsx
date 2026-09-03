@@ -57,13 +57,27 @@ export default function MediaPreview({
     } catch (err: unknown) {
       setLoading(false);
 
-      onError(
-        axios.isAxiosError(err)
-          ? err.response?.data?.error ||
-              err.message ||
-              'Failed to start download'
-          : 'Failed to start download',
-      );
+      let errorMessage = 'Failed to start download';
+      if (axios.isAxiosError(err)) {
+        const errData =
+          err.response?.data?.error ??
+          err.response?.data?.message ??
+          err.response?.data;
+        if (typeof errData === 'string') {
+          errorMessage = errData;
+        } else if (
+          errData &&
+          typeof errData === 'object' &&
+          'message' in errData
+        ) {
+          errorMessage = String((errData as any).message);
+        } else if (err.message) {
+          errorMessage = err.message;
+        }
+      } else if (err instanceof Error) {
+        errorMessage = err.message;
+      }
+      onError(errorMessage);
     }
   };
 

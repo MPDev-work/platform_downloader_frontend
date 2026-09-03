@@ -39,7 +39,11 @@ export default function ProgressIndicator({
           onComplete(downloadUrl);
         } else if (status === 'failed' || status === 'expired') {
           clearInterval(interval);
-          onError(error || 'Download failed. Please try again.');
+          const errorMsg =
+            typeof error === 'string'
+              ? error
+              : (error as any)?.message || 'Download failed. Please try again.';
+          onError(errorMsg);
         }
       } catch {
         clearInterval(interval);

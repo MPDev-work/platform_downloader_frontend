@@ -37,6 +37,28 @@ export default function Home() {
     setMediaInfo(null);
     setError(null);
   };
+  const extractErrorMessage = (err: unknown): string => {
+    if (typeof err === 'string') return err;
+    if (!err) return 'We could not read that link. Check it and try again.';
+    if (axios.isAxiosError(err)) {
+      const data = err.response?.data;
+      if (typeof data === 'string') return data;
+      if (data && typeof data === 'object') {
+        const errorVal = (data as any).error ?? (data as any).message;
+        if (typeof errorVal === 'string') return errorVal;
+        if (errorVal && typeof errorVal === 'object' && 'message' in errorVal) {
+          return String((errorVal as any).message);
+        }
+      }
+      return err.message || 'We could not read that link. Check it and try again.';
+    }
+    if (err instanceof Error) return err.message;
+    if (typeof err === 'object' && 'message' in err) {
+      return String((err as any).message);
+    }
+    return 'We could not read that link. Check it and try again.';
+  };
+
   const fetchMediaInfo = async () => {
     if (!url.trim()) return;
     setLoading(true);
@@ -46,12 +68,7 @@ export default function Home() {
       const res = await axios.post(`${API_URL}/media/info`, { url });
       setMediaInfo(res.data);
     } catch (err: unknown) {
-      setError(
-        axios.isAxiosError(err)
-          ? err.response?.data?.error ||
-              'We could not read that link. Check it and try again.'
-          : 'We could not read that link. Check it and try again.',
-      );
+      setError(extractErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -152,7 +169,9 @@ export default function Home() {
               className="mx-auto mt-5 flex max-w-3xl items-center gap-2.5 rounded-[25px] bg-red-500/10 px-4 py-3 text-sm text-red-200"
             >
               <AlertCircle className="h-5 w-5 shrink-0" />
-              {error}
+              {typeof error === 'string'
+                ? error
+                : (error as any)?.message || 'An unexpected error occurred.'}
             </motion.div>
           )}
         </AnimatePresence>
@@ -162,7 +181,11 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             className="mx-auto mt-8 max-w-4xl"
           >
-            <MediaPreview media={mediaInfo} url={url} onError={setError} />
+            <MediaPreview
+              media={mediaInfo}
+              url={url}
+              onError={(err) => setError(extractErrorMessage(err))}
+            />
           </motion.div>
         )}
       </section>
