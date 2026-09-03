@@ -93,9 +93,13 @@ export default function MediaPreview({
       : `${API_BASE_URL}${normalizedPath}`;
 
     const a = document.createElement('a');
-
     a.href = fullDownloadUrl;
-    a.download = '';
+    const targetExt = type === 'audio' ? '.mp3' : '.mp4';
+    const cleanMediaTitle = (media.title || 'video')
+      .replace(/[/\\?%*:|"<>]/g, '')
+      .trim();
+    a.download = `${cleanMediaTitle || 'video'}${targetExt}`;
+    a.target = '_blank';
 
     document.body.appendChild(a);
     a.click();
