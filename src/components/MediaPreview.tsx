@@ -5,7 +5,7 @@ import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import ProgressIndicator from './ProgressIndicator';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+import { API_URL, API_BASE_URL } from '../config/api';
 
 interface MediaPreviewProps {
   media: MediaInfo;
@@ -85,9 +85,12 @@ export default function MediaPreview({
     setJobId(null);
     setLoading(false);
 
+    const normalizedPath = downloadUrl.startsWith('/')
+      ? downloadUrl
+      : `/${downloadUrl}`;
     const fullDownloadUrl = downloadUrl.startsWith('http')
       ? downloadUrl
-      : `${API_URL.replace('/api', '')}${downloadUrl}`;
+      : `${API_BASE_URL}${normalizedPath}`;
 
     const a = document.createElement('a');
 

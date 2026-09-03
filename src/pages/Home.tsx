@@ -17,7 +17,7 @@ import MediaPreview from '../components/MediaPreview';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { MediaInfo } from '../types';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+import { API_URL } from '../config/api';
 const platforms = ['YouTube', 'TikTok', 'Instagram', 'Facebook', 'X / Twitter'];
 
 export default function Home() {
@@ -171,6 +171,7 @@ export default function Home() {
               className="mx-auto mt-5 flex max-w-3xl items-center gap-2.5 rounded-[25px] bg-red-500/10 px-4 py-3 text-sm text-red-200"
             >
               <AlertCircle className="h-5 w-5 shrink-0" />
+              {error}
               {typeof error === 'string'
                 ? error
                 : (error as any)?.message || 'An unexpected error occurred.'}
@@ -183,6 +184,7 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             className="mx-auto mt-8 max-w-4xl"
           >
+            <MediaPreview media={mediaInfo} url={url} onError={setError} />
             <MediaPreview
               media={mediaInfo}
               url={url}
