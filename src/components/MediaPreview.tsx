@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import type { MediaInfo } from '../types';
 import { Download, Clock, User, Music, Video, ChevronDown } from 'lucide-react';
 import axios from 'axios';
@@ -13,6 +13,15 @@ interface MediaPreviewProps {
   onError: (error: string) => void;
 }
 
+const ALL_VIDEO_QUALITIES = [
+  { value: '2160p', label: '2160p (4K)', height: 2160 },
+  { value: '1440p', label: '1440p (2K)', height: 1440 },
+  { value: '1080p', label: '1080p (HD)', height: 1080 },
+  { value: '720p', label: '720p (HD)', height: 720 },
+  { value: '480p', label: '480p', height: 480 },
+  { value: '360p', label: '360p', height: 360 },
+];
+
 export default function MediaPreview({
   media,
   url,
@@ -22,14 +31,50 @@ export default function MediaPreview({
   const [loading, setLoading] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
 
-  const videoQualities = [
-    { value: '2160p', label: '2160p (4K)' },
-    { value: '1440p', label: '1440p (2K)' },
-    { value: '1080p', label: '1080p (HD)' },
-    { value: '720p', label: '720p (HD)' },
-    { value: '480p', label: '480p' },
-    { value: '360p', label: '360p' },
-  ];
+  // Dynamically calculate only the resolutions that actually exist for this video
+  const videoQualities = useMemo(() => {
+    if (!media.formats || !Array.isArray(media.formats) || media.formats.length === 0) {
+      return ALL_VIDEO_QUALITIES.filter((q) => q.height <= 1080);
+    }
+
+    let maxHeight = 0;
+    for (const f of media.formats) {
+      if (typeof f.height === 'number' && f.height > 0) {
+        const h = f.height;
+        const w = f.width;
+        // For vertical videos (e.g. 720x1280), short side corresponds to resolution
+        const effective = w && h && h > w ? w : h;
+        if (effective > maxHeight) maxHeight = effective;
+      } else if (f.quality && typeof f.quality === 'string') {
+        const match = f.quality.match(/^(\d+)p$/);
+        if (match) {
+          const val = parseInt(match[1], 10);
+          if (val > maxHeight) maxHeight = val;
+        }
+      } else if (f.resolution && typeof f.resolution === 'string') {
+        const parts = f.resolution.split('x');
+        if (parts.length === 2) {
+          const w = parseInt(parts[0], 10);
+          const h = parseInt(parts[1], 10);
+          if (!isNaN(w) && !isNaN(h)) {
+            const effective = h > w ? w : h;
+            if (effective > maxHeight) maxHeight = effective;
+          }
+        }
+      }
+    }
+
+    // Default to 1080p if unable to detect
+    if (maxHeight === 0) {
+      maxHeight = 1080;
+    }
+
+    // Filter qualities so only real available resolutions up to max are shown
+    const available = ALL_VIDEO_QUALITIES.filter((q) => q.height <= maxHeight);
+    return available.length > 0
+      ? available
+      : ALL_VIDEO_QUALITIES.filter((q) => q.height <= 1080);
+  }, [media.formats]);
 
   const audioQualities = ['320 kbps', '256 kbps', '192 kbps', '128 kbps'];
 
@@ -92,14 +137,15 @@ export default function MediaPreview({
       ? downloadUrl
       : `${API_BASE_URL}${normalizedPath}`;
 
+    // Invisible direct download anchor without target="_blank" to prevent about:blank on Brave/mobile
     const a = document.createElement('a');
+    a.style.display = 'none';
     a.href = fullDownloadUrl;
     const targetExt = type === 'audio' ? '.mp3' : '.mp4';
     const cleanMediaTitle = (media.title || 'video')
       .replace(/[/\\?%*:|"<>]/g, '')
       .trim();
     a.download = `${cleanMediaTitle || 'video'}${targetExt}`;
-    a.target = '_blank';
 
     document.body.appendChild(a);
     a.click();

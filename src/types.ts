@@ -8,6 +8,8 @@ export interface MediaInfo {
     format_id: string;
     ext: string;
     resolution: string;
+    height?: number;
+    width?: number;
     filesize: number;
     vcodec: string;
     acodec: string;
