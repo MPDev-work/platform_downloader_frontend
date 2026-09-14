@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useState, useMemo } from 'react';
 import type { MediaInfo } from '../types';
 import { Download, Clock, User, Music, Video, ChevronDown } from 'lucide-react';
@@ -31,9 +32,21 @@ export default function MediaPreview({
   const [loading, setLoading] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
 
+  const videoQualities = [
+    { value: '2160p', label: '2160p (4K)' },
+    { value: '1440p', label: '1440p (2K)' },
+    { value: '1080p', label: '1080p (HD)' },
+    { value: '720p', label: '720p (HD)' },
+    { value: '480p', label: '480p' },
+    { value: '360p', label: '360p' },
+  ];
   // Dynamically calculate only the resolutions that actually exist for this video
   const videoQualities = useMemo(() => {
-    if (!media.formats || !Array.isArray(media.formats) || media.formats.length === 0) {
+    if (
+      !media.formats ||
+      !Array.isArray(media.formats) ||
+      media.formats.length === 0
+    ) {
       return ALL_VIDEO_QUALITIES.filter((q) => q.height <= 1080);
     }
 
@@ -146,6 +159,7 @@ export default function MediaPreview({
       .replace(/[/\\?%*:|"<>]/g, '')
       .trim();
     a.download = `${cleanMediaTitle || 'video'}${targetExt}`;
+    a.target = '_blank';
 
     document.body.appendChild(a);
     a.click();
